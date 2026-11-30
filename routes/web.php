@@ -19,6 +19,8 @@ use App\Http\Controllers\TutorAlumnoController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\GrupoDocenteController;
+use App\Http\Controllers\AlumnoDocenteController;
+
 
 // Pública
 Route::get('/', [AccesoController::class, 'inicio'])->name('acceso.inicio');
@@ -55,6 +57,14 @@ Route::middleware(['auth', 'activa'])->group(function () {
         Route::controller(GrupoDocenteController::class)->group(function () {
             Route::get('grupos', 'index')->name('docente.grupos.index');
             Route::get('grupos/{grupo}', 'show')->name('docente.grupos.show');
+        });
+
+        Route::controller(AlumnoDocenteController::class)->prefix('grupos/{grupo}/alumnos')->group(function () {
+            Route::get('create', 'create')->name('docente.alumnos.create');
+            Route::post('/', 'store')->middleware('throttle:30,1')->name('docente.alumnos.store');
+            Route::get('{alumno}/edit', 'edit')->name('docente.alumnos.edit');
+            Route::match(['put', 'patch'], '{alumno}', 'update')->name('docente.alumnos.update');
+            Route::patch('{alumno}/estado', 'estado')->name('docente.alumnos.estado');
         });
 
         Route::controller(ForoDocenteController::class)->group(function () {

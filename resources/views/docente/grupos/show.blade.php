@@ -10,6 +10,12 @@
             ← Volver a mis grupos
         </a>
 
+        @if (session('success'))
+            <div role="status" class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-green-800">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <section class="rounded-lg border border-[#DCE6F2] bg-white p-4 shadow-sm">
             <p class="text-xs text-[#667085]">Ciclo {{ $grupo->cicloEsc }}</p>
             <p class="mt-2 text-sm font-semibold text-[#263548]">Asignaturas que imparto en este grupo</p>
@@ -20,21 +26,41 @@
             </div>
         </section>
 
+        <a href="{{ route('docente.alumnos.create', $grupo->idGrupo) }}"
+           class="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#1E3A5F] px-5 py-3 text-base font-bold text-white transition hover:bg-[#2563A6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563A6] sm:w-auto">
+            Registrar alumno
+        </a>
+
         <section class="rounded-lg border border-[#DCE6F2] bg-white p-4 shadow-sm">
             <h3 class="text-lg font-bold text-[#1E3A5F]">Alumnos ({{ $alumnos->where('estado', true)->count() }} activos)</h3>
 
             <ul class="mt-3 divide-y divide-[#DCE6F2]">
                 @forelse ($alumnos as $alumno)
-                    <li class="flex flex-wrap items-center justify-between gap-2 py-3">
-                        <div>
-                            <p class="font-semibold text-[#263548]">
+                    <li class="flex flex-wrap items-center justify-between gap-3 py-3">
+                        <div class="min-w-0">
+                            <p class="break-words font-semibold {{ $alumno->estado ? 'text-[#263548]' : 'text-[#667085]' }}">
                                 {{ $alumno->apellidoPaterno }} {{ $alumno->apellidoMaterno }} {{ $alumno->nombre }}
                             </p>
-                            <p class="text-xs text-[#667085]">Nacimiento: {{ \Carbon\Carbon::parse($alumno->fNac)->format('d/m/Y') }}</p>
+                            <span class="mt-1 inline-block rounded-full px-3 py-1 text-xs font-bold {{ $alumno->estado ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700' }}">
+                                {{ $alumno->estado ? 'Activo' : 'Inactivo' }}
+                            </span>
                         </div>
-                        <span class="rounded-full px-3 py-1 text-xs font-bold {{ $alumno->estado ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-700' }}">
-                            {{ $alumno->estado ? 'Activo' : 'Inactivo' }}
-                        </span>
+
+                        <div class="flex gap-2">
+                            <a href="{{ route('docente.alumnos.edit', [$grupo->idGrupo, $alumno->idAlumno]) }}"
+                               class="flex min-h-12 items-center justify-center rounded-lg border border-[#2563A6] px-4 py-2 font-bold text-[#2563A6] hover:bg-[#EAF3FC]">
+                                Editar
+                            </a>
+                            <form method="POST" action="{{ route('docente.alumnos.estado', [$grupo->idGrupo, $alumno->idAlumno]) }}"
+                                  onsubmit="return confirm('{{ $alumno->estado ? '¿Inactivar a este alumno?' : '¿Reactivar a este alumno?' }}');">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit"
+                                        class="flex min-h-12 items-center justify-center rounded-lg border px-4 py-2 font-bold {{ $alumno->estado ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100' : 'border-green-200 bg-green-50 text-green-800 hover:bg-green-100' }}">
+                                    {{ $alumno->estado ? 'Inactivar' : 'Reactivar' }}
+                                </button>
+                            </form>
+                        </div>
                     </li>
                 @empty
                     <li class="py-6 text-center text-[#667085]">Este grupo aún no tiene alumnos registrados.</li>
@@ -42,4 +68,4 @@
             </ul>
         </section>
     </div>
-</x-app-layout>
+</x-app-layout> 
