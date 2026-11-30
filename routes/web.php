@@ -18,6 +18,7 @@ use App\Http\Controllers\SolicitudTutorController;
 use App\Http\Controllers\TutorAlumnoController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\GrupoDocenteController;
 
 // Pública
 Route::get('/', [AccesoController::class, 'inicio'])->name('acceso.inicio');
@@ -42,13 +43,18 @@ Route::middleware(['auth', 'activa'])->group(function () {
         Route::get('hijos/{alumno}/boleta', [BoletaTutorController::class, 'show'])->name('tutor.boleta.show');
     });
 
-    // Docente (solo rol Docente)
+        // Docente (solo rol Docente)
     Route::prefix('docente')->middleware('rol:Docente')->group(function () {
         Route::controller(SolicitudDocenteController::class)->group(function () {
             Route::get('solicitudes', 'index')->name('docente.solicitudes.index');
             Route::post('solicitudes/{solicitud}/aprobar', 'aprobar')->name('docente.solicitudes.aprobar');
             Route::post('solicitudes/{solicitud}/rechazar', 'rechazar')->name('docente.solicitudes.rechazar');
             Route::post('solicitudes/{solicitud}/reabrir', 'reabrir')->name('docente.solicitudes.reabrir');
+        });
+
+        Route::controller(GrupoDocenteController::class)->group(function () {
+            Route::get('grupos', 'index')->name('docente.grupos.index');
+            Route::get('grupos/{grupo}', 'show')->name('docente.grupos.show');
         });
 
         Route::controller(ForoDocenteController::class)->group(function () {

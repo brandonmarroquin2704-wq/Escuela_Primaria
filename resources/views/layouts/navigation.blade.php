@@ -20,6 +20,7 @@
             'salir'    => 'M3 4a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H5v10h5a1 1 0 1 1 0 2H4a1 1 0 0 1-1-1V4zm10.300 2.300a1 1 0 0 1 1.400 0l3 3a1 1 0 0 1 0 1.400l-3 3a1 1 0 0 1-1.400-1.400L14.600 11H8a1 1 0 1 1 0-2h6.600l-1.300-1.300a1 1 0 0 1 0-1.400z',
         ];
 
+
         // Clases de un enlace; el activo lleva fondo azul claro e indicador lateral
         $link = fn ($activo, $extra = '') => 'relative flex items-center gap-3 rounded-lg px-4 py-3 text-base transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563A6] motion-reduce:transition-none '
             . ($activo
@@ -32,6 +33,7 @@
             ['dashboard', 'dashboard', 'Dashboard', 'inicio'],
             ...match ($rolNombre) {
                 'Docente' => [
+                    ['docente.grupos.index', 'docente.grupos.*', 'Mis grupos', 'gestion'],
                     ['docente.solicitudes.index', 'docente.solicitudes.*', 'Solicitudes de acceso', 'solicitud'],
                     ['docente.calificaciones.index', 'docente.calificaciones.*', 'Capturar calificaciones', 'lapiz'],
                     ['docente.foro.index', 'docente.foro.*', 'Foro de avisos', 'solicitud'],
