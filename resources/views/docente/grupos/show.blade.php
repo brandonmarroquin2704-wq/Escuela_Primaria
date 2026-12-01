@@ -5,10 +5,12 @@
         </h2>
     </x-slot>
 
+
     <div class="mx-auto max-w-3xl space-y-4 px-4 py-6 sm:px-6">
         <a href="{{ route('docente.grupos.index') }}" class="text-sm font-semibold text-[#2563A6] hover:underline">
             ← Volver a mis grupos
         </a>
+
 
         @if (session('success'))
             <div role="status" class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-green-800">
@@ -16,23 +18,30 @@
             </div>
         @endif
 
+
         <section class="rounded-lg border border-[#DCE6F2] bg-white p-4 shadow-sm">
             <p class="text-xs text-[#667085]">Ciclo {{ $grupo->cicloEsc }}</p>
             <p class="mt-2 text-sm font-semibold text-[#263548]">Asignaturas que imparto en este grupo</p>
             <div class="mt-1 flex flex-wrap gap-2">
-                @foreach ($asignaturas as $nombre)
-                    <span class="rounded-full border border-[#DCE6F2] px-3 py-1 text-sm text-[#263548]">{{ $nombre }}</span>
+                @foreach ($asignacionesLista as $asignacion)
+                    <a href="{{ route('docente.calificaciones.index', ['asignacion' => $asignacion->id]) }}"
+                       class="inline-flex min-h-12 items-center rounded-full border border-[#2563A6] px-4 py-2 text-sm font-bold text-[#2563A6] hover:bg-[#EAF3FC] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563A6]">
+                        {{ $asignacion->asignatura->nombre }} · Calificar
+                    </a>
                 @endforeach
             </div>
         </section>
+
 
         <a href="{{ route('docente.alumnos.create', $grupo->idGrupo) }}"
            class="flex min-h-12 w-full items-center justify-center rounded-lg bg-[#1E3A5F] px-5 py-3 text-base font-bold text-white transition hover:bg-[#2563A6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563A6] sm:w-auto">
             Registrar alumno
         </a>
 
+
         <section class="rounded-lg border border-[#DCE6F2] bg-white p-4 shadow-sm">
             <h3 class="text-lg font-bold text-[#1E3A5F]">Alumnos ({{ $alumnos->where('estado', true)->count() }} activos)</h3>
+
 
             <ul class="mt-3 divide-y divide-[#DCE6F2]">
                 @forelse ($alumnos as $alumno)
@@ -45,6 +54,7 @@
                                 {{ $alumno->estado ? 'Activo' : 'Inactivo' }}
                             </span>
                         </div>
+
 
                         <div class="flex gap-2">
                             <a href="{{ route('docente.alumnos.edit', [$grupo->idGrupo, $alumno->idAlumno]) }}"
@@ -68,4 +78,4 @@
             </ul>
         </section>
     </div>
-</x-app-layout> 
+</x-app-layout>

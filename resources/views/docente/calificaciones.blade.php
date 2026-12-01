@@ -5,14 +5,17 @@
         </h2>
     </x-slot>
 
+
     <div class="py-12">
         <div class="mx-auto max-w-5xl sm:px-6 lg:px-8 space-y-6">
+
 
             @if (session('status'))
                 <div class="rounded bg-green-100 px-4 py-3 text-green-800 font-semibold">
                     {{ session('status') }}
                 </div>
             @endif
+
 
             @if ($errors->any())
                 <div class="rounded bg-red-100 px-4 py-3 text-red-700">
@@ -22,11 +25,13 @@
                 </div>
             @endif
 
+
             <div class="rounded bg-blue-50 px-4 py-3 text-sm text-blue-900">
                 Al capturar el primer alumno de un trimestre se abre un plazo de 7 días para
                 capturar y corregir calificaciones. Al terminar el plazo, el trimestre se cierra
                 y las calificaciones se publican en la boleta de los tutores.
             </div>
+
 
             <div class="bg-white p-6 shadow-sm sm:rounded-lg">
                 @if ($asignaciones->isEmpty())
@@ -49,12 +54,13 @@
                             </select>
                         </div>
 
+
                         <div>
                             <x-input-label for="periodo" value="Trimestre" />
                             <select id="periodo" name="periodo" class="block mt-1 w-full border-gray-300 rounded-md shadow-sm" required>
                                 <option value="">Selecciona</option>
                                 @foreach ($periodos as $p)
-                                                                        <option value="{{ $p->idPeriodo }}"
+                                    <option value="{{ $p->idPeriodo }}"
                                             @selected($periodoSel && $periodoSel->idPeriodo === $p->idPeriodo)
                                             @disabled($p->fechaInicio->isFuture())>
                                         {{ $p->nombre }} ({{ $p->cicloEscolar }})
@@ -66,10 +72,12 @@
                             </select>
                         </div>
 
+
                         <x-primary-button>Ver alumnos</x-primary-button>
                     </form>
                 @endif
             </div>
+
 
             @if ($asignacionSel && $periodoSel)
                 <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto p-6">
@@ -78,6 +86,7 @@
                         — {{ $asignacionSel->asignatura->nombre }}
                         — {{ $periodoSel->nombre }}
                     </h3>
+
 
                     @if ($cerrada)
                         <div class="mb-4 rounded bg-gray-100 px-4 py-3 text-sm text-gray-700 font-semibold">
@@ -90,6 +99,7 @@
                         </div>
                     @endif
 
+
                     @if ($alumnos->isEmpty())
                         <p class="text-gray-500">Este grupo no tiene alumnos activos.</p>
                     @else
@@ -98,11 +108,13 @@
                             <input type="hidden" name="asignacion" value="{{ $asignacionSel->id }}">
                             <input type="hidden" name="periodo" value="{{ $periodoSel->idPeriodo }}">
 
+
                             <table class="min-w-full border-collapse">
                                 <thead>
                                     <tr class="bg-gray-100">
                                         <th class="border px-3 py-2 text-left">Alumno</th>
                                         <th class="border px-3 py-2 text-left">Calificación (0-10)</th>
+                                        <th class="border px-3 py-2 text-left">Observación (opcional)</th>
                                         <th class="border px-3 py-2 text-left">Estado</th>
                                     </tr>
                                 </thead>
@@ -120,6 +132,13 @@
                                                        @disabled($cerrada)
                                                        class="w-28 border-gray-300 rounded-md shadow-sm disabled:bg-gray-100">
                                             </td>
+                                            <td class="border px-3 py-2">
+                                                <input type="text" maxlength="100"
+                                                       name="observaciones[{{ $a->idAlumno }}]"
+                                                       value="{{ old('observaciones.'.$a->idAlumno, $c?->observacion) }}"
+                                                       @disabled($cerrada)
+                                                       class="w-full min-w-48 border-gray-300 rounded-md shadow-sm disabled:bg-gray-100">
+                                            </td>
                                             <td class="border px-3 py-2 text-sm">
                                                 @if (! $c)
                                                     <span class="text-gray-500">Sin calificación</span>
@@ -133,6 +152,7 @@
                                     @endforeach
                                 </tbody>
                             </table>
+
 
                             <div class="mt-4">
                                 @if ($cerrada)

@@ -1,11 +1,14 @@
 <?php
 
+
 namespace App\Http\Controllers;
+
 
 use App\Models\Alumno;
 use App\Models\AsignacionDocenteAsignatura;
 use Illuminate\Http\Request;
 use App\Models\Grupo;
+
 
 class GrupoDocenteController extends Controller
 {
@@ -13,12 +16,14 @@ class GrupoDocenteController extends Controller
     {
         $docenteId = (int) $request->user()->usuario->idUsuario;
 
+
         $asignaciones = AsignacionDocenteAsignatura::with(['grupo', 'asignatura'])
             ->where('docente_idUsuario', $docenteId)
             ->where('estado', true)
             ->whereHas('grupo', fn ($q) => $q->where('estado', true))
             ->whereHas('asignatura', fn ($q) => $q->where('estado', true))
             ->get();
+
 
         $grupos = $asignaciones->groupBy('grupo_idGrupo')->map(fn ($items) => [
             'grupo' => $items->first()->grupo,
@@ -28,13 +33,15 @@ class GrupoDocenteController extends Controller
                 ->count(),
         ])->sortBy(fn ($g) => $g['grupo']->grado . $g['grupo']->letraGrupo)->values();
 
+
         return view('docente.grupos.index', compact('grupos'));
     }
 
-    
+
     public function show(Request $request, Grupo $grupo)
     {
         $docenteId = (int) $request->user()->usuario->idUsuario;
+
 
         $asignaciones = AsignacionDocenteAsignatura::with('asignatura')
             ->where('docente_idUsuario', $docenteId)
@@ -43,7 +50,9 @@ class GrupoDocenteController extends Controller
             ->whereHas('asignatura', fn ($q) => $q->where('estado', true))
             ->get();
 
+
         abort_if($asignaciones->isEmpty() || ! $grupo->estado, 403, 'No tienes acceso a este grupo.');
+
 
         $alumnos = Alumno::where('grupo_idGrupo', $grupo->idGrupo)
             ->orderByDesc('estado')
@@ -52,8 +61,11 @@ class GrupoDocenteController extends Controller
             ->orderBy('nombre')
             ->get();
 
-        $asignaturas = $asignaciones->pluck('asignatura.nombre')->sort()->values();
 
-        return view('docente.grupos.show', compact('grupo', 'alumnos', 'asignaturas'));
+        $asignaturas = $asignaciones->pluck('asignatura.nombre')->sort()->values();
+        $asignacionesLista = $asignaciones->sortBy('asignatura.nombre')->values();
+
+
+        return view('docente.grupos.show', compact('grupo', 'alumnos', 'asignaturas', 'asignacionesLista'));
     }
 }
