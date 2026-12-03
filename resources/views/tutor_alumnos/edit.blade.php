@@ -10,7 +10,7 @@
             <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
                 <form
                     method="POST"
-                    action="{{ route('tutor-alumnos.update', ['tutor_alumno' => $relacion->id]) }}"
+                    action="{{ route('tutor-alumnos.update', ['id' => $relacion->id]) }}"
                 >
                     @csrf
                     @method('PUT')

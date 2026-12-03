@@ -127,6 +127,9 @@
                                         <td class="px-4 py-4 text-center">
                                             @if ($fila['notas']->has($p->idPeriodo))
                                                 <span class="text-lg font-semibold tabular-nums">{{ number_format($fila['notas'][$p->idPeriodo]->valor, 1) }}</span>
+                                                @if ($fila['notas'][$p->idPeriodo]->observacion)
+                                                    <span class="mt-1 block text-xs font-medium text-slate-700">{{ $fila['notas'][$p->idPeriodo]->observacion }}</span>
+                                                @endif
                                             @else
                                                 <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">Pendiente</span>
                                             @endif
@@ -172,9 +175,12 @@
                                 @foreach ($periodos as $p)
                                     <div class="flex items-center justify-between gap-3">
                                         <dt class="font-medium text-slate-700">{{ $p->nombre }}</dt>
-                                        <dd>
+                                        <dd class="text-right">
                                             @if ($fila['notas']->has($p->idPeriodo))
                                                 <span class="text-base font-semibold tabular-nums text-slate-900">{{ number_format($fila['notas'][$p->idPeriodo]->valor, 1) }}</span>
+                                                @if ($fila['notas'][$p->idPeriodo]->observacion)
+                                                    <span class="block max-w-[14rem] text-xs font-medium text-slate-700">{{ $fila['notas'][$p->idPeriodo]->observacion }}</span>
+                                                @endif
                                             @else
                                                 <span class="inline-flex rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">Pendiente</span>
                                             @endif

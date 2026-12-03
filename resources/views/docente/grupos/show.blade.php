@@ -45,6 +45,9 @@
 
             <ul class="mt-3 divide-y divide-[#DCE6F2]">
                 @forelse ($alumnos as $alumno)
+                    @php
+                        $nombreCorto = trim($alumno->nombre . ' ' . $alumno->apellidoPaterno);
+                    @endphp
                     <li class="flex flex-wrap items-center justify-between gap-3 py-3">
                         <div class="min-w-0">
                             <p class="break-words font-semibold {{ $alumno->estado ? 'text-[#263548]' : 'text-[#667085]' }}">
@@ -61,15 +64,20 @@
                                class="flex min-h-12 items-center justify-center rounded-lg border border-[#2563A6] px-4 py-2 font-bold text-[#2563A6] hover:bg-[#EAF3FC]">
                                 Editar
                             </a>
-                            <form method="POST" action="{{ route('docente.alumnos.estado', [$grupo->idGrupo, $alumno->idAlumno]) }}"
-                                  onsubmit="return confirm('{{ $alumno->estado ? '¿Inactivar a este alumno?' : '¿Reactivar a este alumno?' }}');">
-                                @csrf
-                                @method('PATCH')
-                                <button type="submit"
-                                        class="flex min-h-12 items-center justify-center rounded-lg border px-4 py-2 font-bold {{ $alumno->estado ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100' : 'border-green-200 bg-green-50 text-green-800 hover:bg-green-100' }}">
-                                    {{ $alumno->estado ? 'Inactivar' : 'Reactivar' }}
-                                </button>
-                            </form>
+
+                            <x-confirmar-accion
+                                :action="route('docente.alumnos.estado', [$grupo->idGrupo, $alumno->idAlumno])"
+                                method="PATCH"
+                                :tipo="$alumno->estado ? 'peligro' : 'exito'"
+                                :titulo="$alumno->estado ? '¿Inactivar a ' . $nombreCorto . '?' : '¿Reactivar a ' . $nombreCorto . '?'"
+                                :mensaje="$alumno->estado
+                                    ? 'El alumno quedará como inactivo. Podrás reactivarlo cuando lo necesites.'
+                                    : 'El alumno volverá a aparecer como activo en el grupo.'"
+                                :texto-confirmar="$alumno->estado ? 'Sí, inactivar' : 'Sí, reactivar'"
+                                text-cancelar="Cancelar"
+                                class="flex min-h-12 items-center justify-center rounded-lg border px-4 py-2 font-bold {{ $alumno->estado ? 'border-red-200 bg-red-50 text-red-700 hover:bg-red-100' : 'border-green-200 bg-green-50 text-green-800 hover:bg-green-100' }}">
+                                {{ $alumno->estado ? 'Inactivar' : 'Reactivar' }}
+                            </x-confirmar-accion>
                         </div>
                     </li>
                 @empty
