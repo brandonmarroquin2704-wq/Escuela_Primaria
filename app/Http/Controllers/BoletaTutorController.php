@@ -3,75 +3,60 @@
 namespace App\Http\Controllers;
 
 use App\Models\Alumno;
-use App\Models\AsignacionDocenteAsignatura;
-use App\Models\Calificacion;
-use App\Models\PeriodoEscolar;
 use App\Models\TutorAlumno;
+use App\Services\BoletaService;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class BoletaTutorController extends Controller
 {
-    private function tutor()
+    public function __construct(private BoletaService $boletas)
     {
-        $perfil = Auth::user()->usuario;
-
-        abort_unless(
-            $perfil && $perfil->rol?->nombre === 'Tutor',
-            403,
-            'Esta sección es solo para padres o tutores.'
-        );
-
-        return $perfil;
     }
 
     public function show(int $alumno): View
     {
-        $tutor = $this->tutor();
+        $hijo = $this->hijoAutorizado($alumno);
+        $boleta = $this->boletas->construir($hijo);
 
-        TutorAlumno::where('usuario_idUsuario', $tutor->idUsuario)
+        return view('tutor.boleta', [
+            'hijo'            => $hijo,
+            'periodos'        => $boleta['periodos'],
+            'filas'           => $boleta['filas'],
+            'promedioGeneral' => $boleta['promedioFinal'],
+            'boleta'          => $boleta,
+        ]);
+    }
+
+    /** Descarga de la boleta en PDF (la vista tutor.boleta_pdf se crea en el siguiente paso). */
+    public function pdf(int $alumno): Response
+    {
+        $hijo = $this->hijoAutorizado($alumno);
+
+        return Pdf::loadView('tutor.boleta_pdf', [
+                'hijo'    => $hijo,
+                'boleta'  => $this->boletas->construir($hijo),
+                'escuela' => config('escuela'),
+            ])
+            ->setPaper('letter', 'landscape')
+            ->download('boleta-' . Str::slug($hijo->nombre . ' ' . $hijo->apellidoPaterno) . '.pdf');
+    }
+
+    /** El tutor solo puede ver a sus hijos con relación activa. */
+    private function hijoAutorizado(int $alumno): Alumno
+    {
+        TutorAlumno::where('usuario_idUsuario', Auth::user()->usuario->idUsuario)
             ->where('alumno_idAlumno', $alumno)
             ->where('estado', true)
             ->firstOrFail();
 
         $hijo = Alumno::with('grupo')->where('estado', true)->findOrFail($alumno);
 
-        $periodos = PeriodoEscolar::where('estado', true)
-            ->where('cicloEscolar', $hijo->grupo->cicloEsc)
-            ->orderBy('fechaInicio')
-            ->get();
+        abort_if(! $hijo->grupo, 404, 'El alumno no tiene un grupo asignado.');
 
-        $asignaturas = AsignacionDocenteAsignatura::with('asignatura')
-            ->where('grupo_idGrupo', $hijo->grupo_idGrupo)
-            ->where('estado', true)
-            ->get()
-            ->pluck('asignatura')
-            ->filter()
-            ->unique('idAsignatura')
-            ->sortBy('nombre');
-
-        $publicadas = Calificacion::publicadas()
-            ->where('alumno_idAlumno', $hijo->idAlumno)
-            ->whereIn('periodo_escolar_idPeriodo', $periodos->pluck('idPeriodo'))
-            ->get()
-            ->groupBy('asignatura_idAsignatura');
-
-        $filas = $asignaturas->map(function ($asignatura) use ($publicadas, $periodos) {
-            $notas = $publicadas->get($asignatura->idAsignatura, collect())
-                ->keyBy('periodo_escolar_idPeriodo');
-
-            $valores = $notas->pluck('valor')->map(fn ($v) => (float) $v);
-
-            return [
-                'nombre' => $asignatura->nombre,
-                'notas' => $notas,
-                'promedio' => $valores->isNotEmpty() ? $valores->avg() : null,
-                'parcial' => $valores->isNotEmpty() && $valores->count() < $periodos->count(),
-            ];
-        });
-
-        $promedioGeneral = $filas->whereNotNull('promedio')->avg('promedio');
-
-        return view('tutor.boleta', compact('hijo', 'periodos', 'filas', 'promedioGeneral'));
+        return $hijo;
     }
 }

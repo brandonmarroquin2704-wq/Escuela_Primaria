@@ -79,7 +79,7 @@
 
                         <div>
                             <label for="fNac" class="block text-sm font-medium text-gray-700">
-                                Fecha de nacimiento
+                                Fecha de nacimiento (opcional)
                             </label>
 
                             <input
@@ -88,7 +88,6 @@
                                 name="fNac"
                                 value="{{ old('fNac', $alumno->fNac?->format('Y-m-d')) }}"
                                 max="{{ now()->subDay()->format('Y-m-d') }}"
-                                required
                                 class="mt-1 block w-full rounded border-gray-300"
                             >
 

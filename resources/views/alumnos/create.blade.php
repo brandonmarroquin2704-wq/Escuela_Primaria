@@ -5,17 +5,20 @@
         </h2>
     </x-slot>
 
+
     <div class="py-12">
         <div class="mx-auto max-w-3xl sm:px-6 lg:px-8">
             <div class="overflow-hidden bg-white p-6 shadow-sm sm:rounded-lg">
                 <form method="POST" action="{{ route('alumnos.store') }}">
                     @csrf
 
+
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div>
                             <label for="nombre" class="block text-sm font-medium text-gray-700">
                                 Nombre
                             </label>
+
 
                             <input
                                 type="text"
@@ -28,15 +31,18 @@
                                 class="mt-1 block w-full rounded border-gray-300"
                             >
 
+
                             @error('nombre')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
 
+
                         <div>
                             <label for="apellidoPaterno" class="block text-sm font-medium text-gray-700">
                                 Apellido paterno
                             </label>
+
 
                             <input
                                 type="text"
@@ -48,15 +54,18 @@
                                 class="mt-1 block w-full rounded border-gray-300"
                             >
 
+
                             @error('apellidoPaterno')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
 
+
                         <div>
                             <label for="apellidoMaterno" class="block text-sm font-medium text-gray-700">
                                 Apellido materno
                             </label>
+
 
                             <input
                                 type="text"
@@ -68,15 +77,18 @@
                                 class="mt-1 block w-full rounded border-gray-300"
                             >
 
+
                             @error('apellidoMaterno')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
 
+
                         <div>
                             <label for="fNac" class="block text-sm font-medium text-gray-700">
-                                Fecha de nacimiento
+                                Fecha de nacimiento (opcional)
                             </label>
+
 
                             <input
                                 type="date"
@@ -84,19 +96,21 @@
                                 name="fNac"
                                 value="{{ old('fNac') }}"
                                 max="{{ now()->subDay()->format('Y-m-d') }}"
-                                required
                                 class="mt-1 block w-full rounded border-gray-300"
                             >
+
 
                             @error('fNac')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
 
+
                         <div>
                             <label for="grupo_idGrupo" class="block text-sm font-medium text-gray-700">
                                 Grupo
                             </label>
+
 
                             <select
                                 id="grupo_idGrupo"
@@ -105,6 +119,7 @@
                                 class="mt-1 block w-full rounded border-gray-300"
                             >
                                 <option value="">Selecciona un grupo</option>
+
 
                                 @foreach ($grupos as $grupo)
                                     <option
@@ -117,15 +132,18 @@
                                 @endforeach
                             </select>
 
+
                             @error('grupo_idGrupo')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
 
+
                         <div>
                             <label for="estado" class="block text-sm font-medium text-gray-700">
                                 Estado
                             </label>
+
 
                             <select
                                 id="estado"
@@ -137,16 +155,19 @@
                                     Activo
                                 </option>
 
+
                                 <option value="0" @selected(old('estado') == '0')>
                                     Inactivo
                                 </option>
                             </select>
+
 
                             @error('estado')
                                 <p class="mt-1 text-sm text-red-600">{{ $message }}</p>
                             @enderror
                         </div>
                     </div>
+
 
                     <div class="mt-6 flex items-center gap-3">
                         <button
@@ -155,6 +176,7 @@
                         >
                             Guardar alumno
                         </button>
+
 
                         <a
                             href="{{ route('alumnos.index') }}"

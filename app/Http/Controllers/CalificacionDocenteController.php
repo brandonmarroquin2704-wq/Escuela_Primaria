@@ -1,6 +1,8 @@
 <?php
 
+
 namespace App\Http\Controllers;
+
 
 use App\Models\Alumno;
 use App\Models\AsignacionDocenteAsignatura;
@@ -13,20 +15,14 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
+
 class CalificacionDocenteController extends Controller
 {
     private function docente()
     {
-        $perfil = Auth::user()->usuario;
-
-        abort_unless(
-            $perfil && $perfil->rol?->nombre === 'Docente',
-            403,
-            'Esta sección es solo para docentes.'
-        );
-
-        return $perfil;
+        return Auth::user()->usuario;
     }
+
 
     private function asignacionesDe($docente)
     {
@@ -37,6 +33,7 @@ class CalificacionDocenteController extends Controller
             ->whereHas('asignatura', fn ($q) => $q->where('estado', true));
     }
 
+
     private function cierreDe($asignacion, $periodo, $alumnosIds): ?Carbon
     {
         $valor = Calificacion::where('asignatura_idAsignatura', $asignacion->asignatura_idAsignatura)
@@ -45,25 +42,34 @@ class CalificacionDocenteController extends Controller
             ->whereIn('alumno_idAlumno', $alumnosIds)
             ->min('fechaLimiteEdicion');
 
+
         return $valor ? Carbon::parse($valor) : null;
     }
+
 
     public function index(Request $request): View
     {
         $docente = $this->docente();
 
+
         $asignaciones = $this->asignacionesDe($docente)->get();
         $periodos = PeriodoEscolar::where('estado', true)->orderBy('fechaInicio')->get();
 
+
         $asignacionSel = $asignaciones->firstWhere('id', (int) $request->query('asignacion'));
         $periodoSel = $periodos->firstWhere('idPeriodo', (int) $request->query('periodo'));
-                if ($periodoSel && $periodoSel->fechaInicio->isFuture()) {
+
+
+        if ($periodoSel && $periodoSel->fechaInicio->isFuture()) {
             $periodoSel = null;
         }
+
+
         $alumnos = collect();
         $calificaciones = collect();
         $cierre = null;
         $cerrada = false;
+
 
         if ($asignacionSel && $periodoSel) {
             $alumnos = Alumno::where('estado', true)
@@ -73,15 +79,18 @@ class CalificacionDocenteController extends Controller
                 ->orderBy('nombre')
                 ->get();
 
+
             $calificaciones = Calificacion::where('asignatura_idAsignatura', $asignacionSel->asignatura_idAsignatura)
                 ->where('periodo_escolar_idPeriodo', $periodoSel->idPeriodo)
                 ->whereIn('alumno_idAlumno', $alumnos->pluck('idAlumno'))
                 ->get()
                 ->keyBy('alumno_idAlumno');
 
+
             $cierre = $this->cierreDe($asignacionSel, $periodoSel, $alumnos->pluck('idAlumno'));
             $cerrada = $cierre && now()->greaterThanOrEqualTo($cierre);
         }
+
 
         return view('docente.calificaciones', compact(
             'asignaciones', 'periodos', 'asignacionSel', 'periodoSel',
@@ -89,35 +98,54 @@ class CalificacionDocenteController extends Controller
         ));
     }
 
+
     public function guardar(Request $request): RedirectResponse
     {
         $docente = $this->docente();
+
 
         $datos = $request->validate([
             'asignacion' => ['required', 'integer'],
             'periodo' => ['required', 'integer', 'exists:periodos_escolares,idPeriodo'],
             'calificaciones' => ['nullable', 'array'],
             'calificaciones.*' => ['nullable', 'numeric', 'between:0,10', 'decimal:0,1'],
+            'observaciones' => ['nullable', 'array'],
+            'observaciones.*' => ['nullable', 'string', 'max:100'],
         ], [
             'calificaciones.*.between' => 'Cada calificación debe estar entre 0 y 10.',
             'calificaciones.*.numeric' => 'Cada calificación debe ser un número.',
             'calificaciones.*.decimal' => 'Usa máximo un decimal (por ejemplo 8.5).',
+            'observaciones.*.max' => 'Cada observación admite máximo 100 caracteres.',
         ]);
+
 
         $asignacion = $this->asignacionesDe($docente)->findOrFail($datos['asignacion']);
         $periodo = PeriodoEscolar::where('estado', true)->findOrFail($datos['periodo']);
+
 
         if ($periodo->fechaInicio->isFuture()) {
             return back()->withErrors([
                 'calificaciones' => $periodo->nombre . ' inicia el ' . $periodo->fechaInicio->format('d/m/Y') . '. Aún no se pueden capturar calificaciones.',
             ]);
         }
+
+
         $alumnosGrupo = Alumno::where('estado', true)
             ->where('grupo_idGrupo', $asignacion->grupo_idGrupo)
             ->pluck('idAlumno')
             ->all();
 
+
         $cierre = $this->cierreDe($asignacion, $periodo, $alumnosGrupo);
+
+
+        // Periodo terminado y sin captura previa: no se abren calificaciones nuevas.
+        if (! $cierre && $periodo->fechaFin && $periodo->fechaFin->endOfDay()->isPast()) {
+            return back()->withErrors([
+                'calificaciones' => $periodo->nombre . ' terminó el ' . $periodo->fechaFin->format('d/m/Y') . '. Ya no se pueden capturar calificaciones nuevas.',
+            ]);
+        }
+
 
         if ($cierre && now()->greaterThanOrEqualTo($cierre)) {
             return back()->withErrors([
@@ -125,8 +153,10 @@ class CalificacionDocenteController extends Controller
             ]);
         }
 
+
         $limite = $cierre ?? now()->addDays(7);
         $guardadas = 0;
+
 
         DB::transaction(function () use ($datos, $asignacion, $periodo, $docente, $alumnosGrupo, $limite, &$guardadas) {
             foreach (($datos['calificaciones'] ?? []) as $idAlumno => $valor) {
@@ -134,16 +164,22 @@ class CalificacionDocenteController extends Controller
                     continue;
                 }
 
+
+                $observacion = trim((string) ($datos['observaciones'][$idAlumno] ?? '')) ?: null;
+
+
                 $existente = Calificacion::where('alumno_idAlumno', $idAlumno)
                     ->where('asignatura_idAsignatura', $asignacion->asignatura_idAsignatura)
                     ->where('periodo_escolar_idPeriodo', $periodo->idPeriodo)
                     ->first();
 
+
                 if ($existente) {
-                    $existente->update(['valor' => $valor]);
+                    $existente->update(['valor' => $valor, 'observacion' => $observacion]);
                 } else {
                     Calificacion::create([
                         'valor' => $valor,
+                        'observacion' => $observacion,
                         'fechaRegistro' => now(),
                         'fechaLimiteEdicion' => $limite,
                         'estado' => true,
@@ -154,15 +190,18 @@ class CalificacionDocenteController extends Controller
                     ]);
                 }
 
+
                 $guardadas++;
             }
         });
+
 
         if ($guardadas === 0) {
             return back()->withErrors([
                 'calificaciones' => 'Escribe al menos una calificación para guardar.',
             ]);
         }
+
 
         return redirect()
             ->route('docente.calificaciones.index', [
