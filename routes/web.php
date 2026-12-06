@@ -55,8 +55,8 @@ $crud = function (string $uri, string $controlador, string $modulo, string $para
 // Pública
 Route::get('/', [AccesoController::class, 'inicio'])->name('acceso.inicio');
 
-// Todo lo demás requiere sesión y cuenta activa
-Route::middleware(['auth', 'activa'])->group(function () use ($crud) {
+// Todo lo demás requiere sesión, correo verificado y cuenta activa
+Route::middleware(['auth', 'verified', 'activa'])->group(function () use ($crud) {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
