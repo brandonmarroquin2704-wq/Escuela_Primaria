@@ -87,6 +87,8 @@ class UsuarioController extends Controller
                 'email' => $datos['correo'],
                 'password' => $contrasenaCifrada,
                 'usuario_idUsuario' => $usuario->idUsuario,
+                // Cuenta creada por el administrador: nace verificada
+                'email_verified_at' => now(),
             ]);
         });
 
@@ -178,10 +180,11 @@ class UsuarioController extends Controller
 
                 $cuenta->update($cambios);
             } else {
-                // Si el usuario no tenía cuenta de acceso, se crea ahora
+                // Si el usuario no tenía cuenta de acceso, se crea ahora (ya verificada)
                 User::create($cambios + [
                     'password' => $contrasenaCifrada ?? $usuario->contrasena,
                     'usuario_idUsuario' => $usuario->idUsuario,
+                    'email_verified_at' => now(),
                 ]);
             }
         });

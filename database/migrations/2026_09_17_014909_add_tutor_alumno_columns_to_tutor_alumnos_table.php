@@ -8,6 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
+        if (Schema::hasColumn('tutor_alumnos', 'usuario_idUsuario')) {
+        return;
+        }
         Schema::table('tutor_alumnos', function (Blueprint $table) {
             $table->unsignedBigInteger('usuario_idUsuario')
                 ->after('id');

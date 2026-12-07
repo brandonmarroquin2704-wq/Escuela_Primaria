@@ -10,14 +10,15 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
-->withMiddleware(function (Middleware $middleware): void {
-$middleware->alias([
-    'permiso' => \App\Http\Middleware\VerificarPermiso::class,
-    'activa' => \App\Http\Middleware\CuentaActiva::class,
-    'rol' => \App\Http\Middleware\RequiereRol::class,
-]);
-    
-})
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'permiso' => \App\Http\Middleware\VerificarPermiso::class,
+            'activa' => \App\Http\Middleware\CuentaActiva::class,
+            'rol' => \App\Http\Middleware\RequiereRol::class,
+        ]);
+    })
     ->withExceptions(function (Exceptions $exceptions): void {
         //
     })->create();

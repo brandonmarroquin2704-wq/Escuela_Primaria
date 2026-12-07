@@ -25,7 +25,7 @@ class RegisteredUserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-            $datos = $request->validate([
+        $datos = $request->validate([
             'nombre' => ['required', 'string', 'max:45'],
             'apellidoPaterno' => ['required', 'string', 'max:45'],
             'apellidoMaterno' => ['nullable', 'string', 'max:45'],
@@ -42,7 +42,7 @@ class RegisteredUserController extends Controller
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
         ]);
 
-        $rolTutor = Rol::where('nombre', 'Tutor')->firstOrFail();  //busca el rol por nombre, no por número
+        $rolTutor = Rol::where('nombre', 'Tutor')->firstOrFail();  // busca el rol por nombre, no por número
 
         $user = DB::transaction(function () use ($datos, $rolTutor) {
             $hash = Hash::make($datos['password']);
@@ -73,11 +73,16 @@ class RegisteredUserController extends Controller
             ]);
         });
 
-        event(new Registered($user));
+        // Si el correo falla, la cuenta ya existe y el tutor puede pedir el reenvío
+        try {
+            event(new Registered($user));
+        } catch (\Throwable $e) {
+            report($e);
+        }
 
         Auth::login($user);
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return redirect()->route('verification.notice');
     }
 }
