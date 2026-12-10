@@ -1,6 +1,6 @@
 @php
     $yo = auth()->user()->usuario;
-    $puedeRegistrar = $yo->tienePermiso('Asignaturas', 'Registrar');
+    $puedeRegistrar = $yo->tienePermiso('Campo formativo', 'Registrar');
     $puedeEditar = $yo->tienePermiso('Asignaturas', 'Editar');
     $puedeEliminar = $yo->tienePermiso('Asignaturas', 'Eliminar');
     $hayAcciones = $puedeEditar || $puedeEliminar;
@@ -11,7 +11,7 @@
     $totalActivas = \App\Models\Asignatura::where('estado', true)->count();
 
     $tarjetas = [
-        ['Asignaturas registradas', $totalGeneral, 'bg-blue-50 text-blue-700', 'text-slate-900'],
+        ['Campo formativo', $totalGeneral, 'bg-blue-50 text-blue-700', 'text-slate-900'],
         ['Asignaturas activas', $totalActivas, 'bg-green-50 text-green-700', 'text-green-700'],
         ['Asignaturas inactivas', $totalGeneral - $totalActivas, 'bg-slate-100 text-slate-600', 'text-slate-700'],
     ];

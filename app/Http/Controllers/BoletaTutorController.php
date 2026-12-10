@@ -5,10 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Alumno;
 use App\Models\TutorAlumno;
 use App\Services\BoletaService;
-use Barryvdh\DomPDF\Facade\Pdf;
-use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class BoletaTutorController extends Controller
@@ -29,20 +26,6 @@ class BoletaTutorController extends Controller
             'promedioGeneral' => $boleta['promedioFinal'],
             'boleta'          => $boleta,
         ]);
-    }
-
-    /** Descarga de la boleta en PDF (la vista tutor.boleta_pdf se crea en el siguiente paso). */
-    public function pdf(int $alumno): Response
-    {
-        $hijo = $this->hijoAutorizado($alumno);
-
-        return Pdf::loadView('tutor.boleta_pdf', [
-                'hijo'    => $hijo,
-                'boleta'  => $this->boletas->construir($hijo),
-                'escuela' => config('escuela'),
-            ])
-            ->setPaper('letter', 'landscape')
-            ->download('boleta-' . Str::slug($hijo->nombre . ' ' . $hijo->apellidoPaterno) . '.pdf');
     }
 
     /** El tutor solo puede ver a sus hijos con relación activa. */

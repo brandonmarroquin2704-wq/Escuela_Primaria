@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 
 class AsignacionDocenteAsignatura extends Model
 {
-    use HasFactory;
 
     protected $table = 'asignacion_docente_asignaturas';
 
