@@ -1,3 +1,7 @@
+@php
+    $esTitular = (int) $grupo->idMaestro === (int) auth()->user()->usuario->idUsuario;
+@endphp
+
 <x-app-layout>
     <x-slot name="header">
         <h2 class="truncate text-lg font-bold text-[#1E3A5F]">
@@ -59,7 +63,14 @@
                         </div>
 
 
-                        <div class="flex gap-2">
+                        <div class="flex flex-wrap gap-2">
+                            @if ($alumno->estado && $esTitular)
+                                <a href="{{ route('docente.boleta.pdf', [$grupo->idGrupo, $alumno->idAlumno]) }}"
+                                   class="flex min-h-12 items-center justify-center rounded-lg border border-[#1E3A5F] bg-[#1E3A5F] px-4 py-2 font-bold text-white hover:bg-[#2563A6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#2563A6]">
+                                    Boleta PDF
+                                </a>
+                            @endif
+
                             <a href="{{ route('docente.alumnos.edit', [$grupo->idGrupo, $alumno->idAlumno]) }}"
                                class="flex min-h-12 items-center justify-center rounded-lg border border-[#2563A6] px-4 py-2 font-bold text-[#2563A6] hover:bg-[#EAF3FC]">
                                 Editar
